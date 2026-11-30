@@ -38,6 +38,7 @@ public:
         : QObject()
         , buttonScheme(QPalette::Active, KColorScheme::ColorSet::Button)
         , viewScheme(QPalette::Active, KColorScheme::ColorSet::View)
+        , frameContrast(KColorScheme::frameContrast())
     {
 #if HAVE_QTDBUS
         // Use DBus in order to listen for settings changes directly, as the
@@ -71,6 +72,7 @@ public:
         m_cache.clear();
         buttonScheme = KColorScheme(QPalette::Active, KColorScheme::ColorSet::Button);
         viewScheme = KColorScheme(QPalette::Active, KColorScheme::ColorSet::View);
+        frameContrast = KColorScheme::frameContrast();
 
         notifyWatchersPaletteChange();
     }
@@ -159,6 +161,7 @@ public:
 
     KColorScheme buttonScheme;
     KColorScheme viewScheme;
+    qreal frameContrast;
 
     QList<PlasmaDesktopTheme *> watchers;
 
@@ -346,7 +349,7 @@ void PlasmaDesktopTheme::syncColors()
     // decoration
     setHoverColor(colors.scheme.decoration(KColorScheme::HoverColor).color());
     setFocusColor(colors.scheme.decoration(KColorScheme::FocusColor).color());
-    setFrameContrast(KColorScheme::frameContrast());
+    setFrameContrast(s_style->frameContrast);
 }
 
 void PlasmaDesktopTheme::syncFrameContrast()
@@ -376,7 +379,7 @@ void PlasmaDesktopTheme::syncFrameContrast()
     setDisabledTextColor(colors.scheme.foreground(KColorScheme::InactiveText).color());
 
     setBackgroundColor(colors.scheme.background(KColorScheme::NormalBackground).color());
-    setFrameContrast(KColorScheme::frameContrast());
+    setFrameContrast(s_style->frameContrast);
 }
 
 bool PlasmaDesktopTheme::event(QEvent *event)
