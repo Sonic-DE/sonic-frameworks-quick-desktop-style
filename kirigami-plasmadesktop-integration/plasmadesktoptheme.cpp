@@ -252,9 +252,8 @@ PlasmaDesktopTheme::~PlasmaDesktopTheme()
 
 void PlasmaDesktopTheme::syncWindow()
 {
-    if (m_window) {
-        disconnect(m_window.data(), &QWindow::activeChanged, this, &PlasmaDesktopTheme::syncColors);
-    }
+    disconnect(m_activeConnection);
+    m_activeConnection = QMetaObject::Connection();
 
     QWindow *window = nullptr;
 
@@ -276,7 +275,7 @@ void PlasmaDesktopTheme::syncWindow()
     m_window = window;
 
     if (window) {
-        connect(m_window.data(), &QWindow::activeChanged, this, &PlasmaDesktopTheme::syncColors);
+        m_activeConnection = connect(m_window.data(), &QWindow::activeChanged, this, &PlasmaDesktopTheme::syncColors);
         syncColors();
     }
 }
