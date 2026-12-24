@@ -21,6 +21,8 @@ private Q_SLOTS:
     void initTestCase();
     void testWithoutToolsArea();
     void testPublishedValuesReachTheTheme();
+    void testTranslucentToolsAreaWindow();
+    void testTranslucentToolsAreaKirigamiWindow();
 
 private:
     static void publish(bool on);
@@ -32,6 +34,8 @@ private:
 void ToolsAreaTest::initTestCase()
 {
     Common::initTestCase();
+    // Windows get an alpha channel, so a translucent tools area can show what is behind them.
+    QQuickWindow::setDefaultAlphaBuffer(true);
     engine.load(QFINDTESTDATA(u"toolsareatest.qml"_s));
     QCOMPARE(engine.rootObjects().size(), 1);
 }
@@ -83,6 +87,57 @@ void ToolsAreaTest::testPublishedValuesReachTheTheme()
     publish(false);
     QTRY_COMPARE(root()->property("active").toBool(), false);
     QVERIFY(!root()->property("separatorColor").value<QColor>().isValid());
+}
+
+void ToolsAreaTest::testTranslucentToolsAreaWindow()
+{
+    auto* window = root()->property("styledWindow").value<QObject*>();
+    QVERIFY(window);
+    auto* background = window->property("background").value<QObject*>();
+    QVERIFY(background);
+
+    // Without a tools area: an ordinary, opaque window.
+    QVERIFY(window->property("color").value<QColor>().alpha() > 0);
+    QVERIFY(!background->property("visible").toBool());
+
+    // Translucent tools area: the window colour is transparent and the style's background
+    // paints it everywhere but the tools area.
+    publish(true);
+    QTRY_COMPARE(window->property("color").value<QColor>().alpha(), 0);
+    QVERIFY(background->property("visible").toBool());
+
+    publish(false);
+    QTRY_VERIFY(window->property("color").value<QColor>().alpha() > 0);
+    QVERIFY(!background->property("visible").toBool());
+}
+
+void ToolsAreaTest::testTranslucentToolsAreaKirigamiWindow()
+{
+    auto* window = root()->property("kirigamiWindow").value<QObject*>();
+    QVERIFY(window);
+    auto* background = window->property("background").value<QObject*>();
+    QVERIFY(background);
+    auto* layered = window->property("__toolsAreaBackground").value<QObject*>();
+    QVERIFY(layered);
+    const QColor styleColor = window->property("color").value<QColor>();
+
+    // Without a tools area: the style's opaque window, nothing layered.
+    QVERIFY(styleColor.alpha() > 0);
+    QVERIFY(!layered->property("visible").toBool());
+
+    // Translucent tools area: the window is transparent and Kirigami layers this style's
+    // background, which stays the window's background.
+    publish(true);
+    QTRY_COMPARE(window->property("color").value<QColor>().alpha(), 0);
+    QCOMPARE(window->property("background").value<QObject*>(), background);
+    QVERIFY(background->property("visible").toBool());
+    QVERIFY(layered->property("visible").toBool());
+    QVERIFY(layered->property("styled").toBool());
+
+    publish(false);
+    QTRY_COMPARE(window->property("color").value<QColor>(), styleColor);
+    QVERIFY(!layered->property("visible").toBool());
+    QVERIFY(!background->property("visible").toBool());
 }
 
 QTEST_MAIN(ToolsAreaTest)

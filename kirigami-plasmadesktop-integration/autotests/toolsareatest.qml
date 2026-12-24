@@ -5,6 +5,7 @@
 */
 
 import QtQuick
+import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
 Window {
@@ -18,4 +19,18 @@ Window {
     readonly property bool blurBehind: Kirigami.Theme.toolsArea.blurBehind
     readonly property bool titleBarHidden: Kirigami.Theme.toolsArea.titleBarHidden
     readonly property bool translucent: Kirigami.Theme.toolsArea.translucent
+
+    // A window of this style: Kirigami leaves its colour and background to the style.
+    readonly property QQC2.ApplicationWindow styledWindow: QQC2.ApplicationWindow {
+        width: 50
+        height: 50
+        visible: false
+    }
+
+    // A Kirigami window of this style: it layers the style's background for the tools area.
+    readonly property Kirigami.AbstractApplicationWindow kirigamiWindow: Kirigami.AbstractApplicationWindow {
+        width: 50
+        height: 50
+        visible: false
+    }
 }
